@@ -1405,3 +1405,143 @@ p {
     padding: 0.72rem 1rem;
   }
 }
+
+/* 12. Pliego artesanal en CSS para secciones en preparación */
+.archive-placeholder {
+  position: relative;
+  width: min(620px, 100%);
+  margin: 1.4rem auto 0;
+  padding: 2.35rem 2.1rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 95, 0.11), transparent 62%),
+    linear-gradient(180deg, rgba(20, 15, 11, 0.92) 0%, rgba(12, 9, 7, 0.96) 100%);
+  border: 1px solid var(--borde-dorado);
+  border-radius: 10px;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 1px rgba(212, 175, 95, 0.14);
+}
+
+.archive-placeholder::before,
+.archive-placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 6px;
+  pointer-events: none;
+  border: 1px solid var(--borde-sutil);
+}
+
+.archive-placeholder::after {
+  inset: 0;
+  border: none;
+  border-radius: 10px;
+  background:
+    linear-gradient(var(--oro), var(--oro)) left 14px top 14px / 18px 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) left 14px top 14px / 1px 18px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right 14px top 14px / 18px 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right 14px top 14px / 1px 18px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) left 14px bottom 14px / 18px 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) left 14px bottom 14px / 1px 18px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right 14px bottom 14px / 18px 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right 14px bottom 14px / 1px 18px no-repeat;
+  opacity: 0.72;
+}
+
+.archive-placeholder__seal {
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0 auto 0.85rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--oro);
+  font-family: var(--fuente-titulo);
+  font-size: 0.9rem;
+  background: rgba(12, 9, 7, 0.85);
+  border: 1px solid var(--borde-dorado);
+  box-shadow: 0 0 18px rgba(212, 175, 95, 0.16);
+}
+
+.archive-placeholder__eyebrow {
+  margin: 0 auto 0.35rem;
+  font-family: var(--fuente-titulo);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+
+.archive-placeholder__title {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff8e7;
+  margin-bottom: 0.65rem;
+}
+
+.archive-placeholder__copy {
+  margin: 0 auto 1.2rem;
+  max-width: 44ch;
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  color: var(--texto-secundario);
+}
+
+.archive-placeholder__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--fuente-titulo);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.archive-placeholder__meta::before,
+.archive-placeholder__meta::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--borde-dorado), transparent);
+}
+
+@media (max-width: 640px) {
+  .archive-placeholder {
+    margin-top: 1rem;
+    padding: 1.75rem 1.15rem;
+    border-radius: 8px;
+  }
+
+  .archive-placeholder::before {
+    inset: 7px;
+  }
+
+  .archive-placeholder::after {
+    background:
+      linear-gradient(var(--oro), var(--oro)) left 11px top 11px / 13px 1px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) left 11px top 11px / 1px 13px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) right 11px top 11px / 13px 1px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) right 11px top 11px / 1px 13px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) left 11px bottom 11px / 13px 1px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) left 11px bottom 11px / 1px 13px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) right 11px bottom 11px / 13px 1px no-repeat,
+      linear-gradient(var(--oro), var(--oro)) right 11px bottom 11px / 1px 13px no-repeat;
+  }
+
+  .archive-placeholder__meta::before,
+  .archive-placeholder__meta::after {
+    width: 16px;
+  }
+}
+
+.archive-placeholder__seal svg {
+  display: block;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--oro);
+  filter: drop-shadow(0 0 6px rgba(212, 175, 95, 0.35));
+}
