@@ -320,7 +320,21 @@ function iniciarGloboArcano() {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "academy-marker";
-      el.textContent = academia.name;
+
+      const tie = document.createElement("span");
+      tie.className = "academy-marker__tie";
+      tie.setAttribute("aria-hidden", "true");
+      tie.innerHTML = `
+        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+          <path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" />
+        </svg>
+      `;
+
+      const label = document.createElement("span");
+      label.textContent = academia.name;
+
+      el.appendChild(tie);
+      el.appendChild(label);
 
       el.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -875,7 +889,9 @@ function normalizarOrdenResultado(orden) {
 function mostrarResultadoQuiz() {
   if (!quizQuestionsStep) return;
 
-  const playerHeader = quizQuestionsStep.querySelector(".quiz-player-banner");
+  const playerHeader =
+    document.getElementById("quizPlayerHeader") ||
+    quizQuestionsStep.querySelector(".quiz-player-banner");
   if (playerHeader) playerHeader.classList.add("hidden");
 
   const res = calcularResultadoQuiz();
@@ -895,10 +911,29 @@ function mostrarResultadoQuiz() {
   const ordenSlug = normalizarOrdenResultado(res.orden);
   resultadoEl.dataset.order = ordenSlug;
 
+  const bannerConfig =
+    typeof BANNERS_POR_ORDEN !== "undefined" ? BANNERS_POR_ORDEN[ordenSlug] : null;
+
+  const bannerHtml = bannerConfig?.src
+    ? `
+      <figure class="quiz-result-banner">
+        <img
+          src="${bannerConfig.src}"
+          alt="${bannerConfig.alt || `Banner de la Orden de ${res.orden}`}"
+          class="quiz-result-banner__img"
+          loading="eager"
+          decoding="async"
+          onerror="this.closest('.quiz-result-banner')?.remove();"
+        />
+      </figure>
+    `
+    : "";
+
   const ciudadTxt = res.academia.city ? res.academia.city : "Enclave arcano";
   const origenTxt = res.pais ? ` · ${res.pais}` : "";
 
   resultadoEl.innerHTML = `
+    ${bannerHtml}
     <div class="quiz-result-header">
       <span class="arcane-tag">✦ VEREDICTO DE LA PRUEBA ✦</span>
       <span class="quiz-result-order-badge">✦ Orden de ${res.orden}</span>
@@ -945,7 +980,9 @@ function mostrarResultadoQuiz() {
 }
 
 function ocultarResultadoQuiz() {
-  const playerHeader = quizQuestionsStep?.querySelector(".quiz-player-banner");
+  const playerHeader =
+    document.getElementById("quizPlayerHeader") ||
+    quizQuestionsStep?.querySelector(".quiz-player-banner");
   if (playerHeader) playerHeader.classList.remove("hidden");
 
   const resultadoEl = document.getElementById("quizResultCard");
