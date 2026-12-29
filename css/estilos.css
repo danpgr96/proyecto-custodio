@@ -289,12 +289,24 @@ main {
 
 /* 5. Tipografía mágica y botones */
 .arcane-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
   font-family: var(--fuente-titulo);
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   color: var(--oro);
   margin-bottom: 0.45rem;
+}
+
+.nav-tie-icon {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  color: currentColor;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 35%, transparent));
 }
 
 h1 {
@@ -372,7 +384,9 @@ p {
 }
 
 .news-card__tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   font-family: var(--fuente-titulo);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -498,6 +512,12 @@ p {
   pointer-events: none;
 }
 
+.arcane-hud-bottom > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
 .academy-marker {
   display: inline-flex;
   align-items: center;
@@ -590,7 +610,9 @@ p {
 }
 
 .academy-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
   font-family: var(--fuente-titulo);
   font-size: 0.7rem;
   letter-spacing: 0.12em;
@@ -599,6 +621,11 @@ p {
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   margin-bottom: 0.75rem;
+}
+
+.academy-badge .nav-tie-icon {
+  color: var(--astral);
+  filter: drop-shadow(0 0 5px rgba(94, 234, 212, 0.4));
 }
 
 #academyName {
@@ -1030,6 +1057,16 @@ p {
   margin-bottom: 0.65rem;
 }
 
+.quiz-result-header .arcane-tag {
+  color: var(--order-accent);
+  margin-bottom: 0;
+}
+
+.quiz-result-header .arcane-tag .nav-tie-icon {
+  color: var(--order-accent);
+  filter: drop-shadow(0 0 6px var(--order-glow));
+}
+
 .quiz-result-order-badge {
   display: inline-flex;
   align-items: center;
@@ -1045,6 +1082,11 @@ p {
   background: var(--order-surface);
   border: 1px solid var(--order-border);
   box-shadow: 0 0 16px var(--order-glow);
+}
+
+.quiz-result-order-badge .nav-tie-icon {
+  color: #fff8e7;
+  filter: none;
 }
 
 .quiz-result-title {
