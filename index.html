@@ -87,57 +87,95 @@
   </header>
 
   <main>
-    <!-- PESTAÑA 1: INICIO -->
-    <section id="inicio" class="tab-screen active">
-      <div class="screen-content center">
-        <button type="button" class="btn-arcane btn-arcane--hero" data-go-tab="quiz">
-          Realiza tu Primera Reverberación
-        </button>
+  <!-- PESTAÑA 1: INICIO -->
+  <section id="inicio" class="tab-screen active">
+    <div class="screen-content center">
+      <article class="gazette-panel" aria-label="Portada y La Gaceta de los Veinticinco">
+        <div class="hero-stage">
+          <span class="hero-pill">DESCUBRE TU LUGAR EN ESTE MUNDO</span>
+          <h1 class="hero-title">Realiza tu primera Reverberación</h1>
+          <p class="hero-subtitle">Descubre el Vínculo, tu Resonancia y tu Orden.</p>
+          <button type="button" class="hero-cta" data-go-tab="quiz">
+            COMENZAR EXPERIENCIA
+          </button>
+        </div>
 
-        <article class="news-card" aria-label="Novedades y últimas noticias">
-          <div class="news-card__header">
-            <span class="news-card__tag">
-              <svg class="nav-tie-icon" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-                <path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" />
-              </svg>
-              <span>ÚLTIMAS NOTICIAS</span>
-              <svg class="nav-tie-icon" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-                <path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" />
-              </svg>
-            </span>
-            <h2 class="news-card__title">La Gaceta de los Veinticinco</h2>
+        <hr class="gazette-divider" />
+
+        <div class="gazette-section">
+          <h2 class="gazette-heading">La Gaceta de los Veinticinco</h2>
+
+          <div class="gazette-grid">
+            <article
+              class="gazette-card gazette-card--featured gazette-card--interactive"
+              data-go-tab="quiz"
+              tabindex="0"
+              role="button"
+              aria-label="Primera Reverberación: ir al Quiz"
+            >
+              <div class="gazette-card__media">
+                <img
+                  src="img/gaceta-reverberacion.jpg"
+                  alt="Libro abierto con runas doradas flotando"
+                  class="gazette-card__img"
+                  loading="lazy"
+                />
+              </div>
+              <div class="gazette-card__body">
+                <span class="gazette-card__date">DICIEMBRE 2026</span>
+                <h3 class="gazette-card__title">Primera Reverberación</h3>
+                <p class="gazette-card__text">Descubre quién eres dentro del mundo resonante.</p>
+              </div>
+            </article>
+
+            <article
+              class="gazette-card gazette-card--interactive"
+              data-go-tab="redes"
+              tabindex="0"
+              role="button"
+              aria-label="Edición en Amazon: ir a Redes Sociales"
+            >
+              <div class="gazette-card__media">
+                <img
+                  src="img/gaceta-amazon.jpg"
+                  alt="Grimorio antiguo de cuero y bronce"
+                  class="gazette-card__img"
+                  loading="lazy"
+                />
+              </div>
+              <div class="gazette-card__body">
+                <span class="gazette-card__date">PRÓXIMAMENTE</span>
+                <h3 class="gazette-card__title">Edición en Amazon</h3>
+                <p class="gazette-card__text">La publicación oficial del universo.</p>
+              </div>
+            </article>
+
+            <article
+              class="gazette-card gazette-card--interactive"
+              data-go-tab="academias"
+              tabindex="0"
+              role="button"
+              aria-label="Nuevos enclaves: ir a Academias"
+            >
+              <div class="gazette-card__media">
+                <img
+                  src="img/gaceta-cartografia.jpg"
+                  alt="Mapa cartográfico antiguo con brújula y marca esmeralda"
+                  class="gazette-card__img"
+                  loading="lazy"
+                />
+              </div>
+              <div class="gazette-card__body">
+                <span class="gazette-card__date">CARTOGRAFÍA</span>
+                <h3 class="gazette-card__title">Nuevos enclaves</h3>
+                <p class="gazette-card__text">Explora las academias del mundo.</p>
+              </div>
+            </article>
           </div>
-
-          <div class="news-grid">
-            <article class="mini-news-card">
-              <span class="mini-news-card__date">Diciembre 2026</span>
-              <h3 class="mini-news-card__title">Realiza tu Primer Reverberación</h3>
-              <p class="mini-news-card__text">
-                ¿Estás preparado para descubrir quién eres dentro del mundo resonante?
-                <br><br>
-                Descubre tu Vínculo, tu Resonancia, tu Orden y la academia a la que perteneces. Realiza el test y desvela qué lugar te espera en este mundo.
-              </p>
-            </article>
-
-            <article class="mini-news-card">
-              <span class="mini-news-card__date">Próximamente</span>
-              <h3 class="mini-news-card__title">Edición en Amazon</h3>
-              <p class="mini-news-card__text">
-                El enlace de compra aparecerá habilitado en cuanto se abra la publicación oficial.
-              </p>
-            </article>
-
-            <article class="mini-news-card">
-              <span class="mini-news-card__date">Cartografía</span>
-              <h3 class="mini-news-card__title">Nuevos enclaves en el globo</h3>
-              <p class="mini-news-card__text">
-                Explora las academias marcadas sobre el pergamino y el océano en la pestaña Academias.
-              </p>
-            </article>
-          </div>
-        </article>
-      </div>
-    </section>
+        </div>
+      </article>
+    </div>
+  </section>
 
     <!-- PESTAÑA 2: SOBRE MÍ -->
     <section id="sobre-mi" class="tab-screen">

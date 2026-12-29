@@ -1,7 +1,7 @@
 /* REFERENCIAS */
+const siteHeader = document.querySelector("header.site-header");
 const navLinks = document.querySelectorAll(".nav-link");
 const tabScreens = document.querySelectorAll(".tab-screen");
-const quickTabButtons = document.querySelectorAll("[data-go-tab]");
 const brandWordmark = document.querySelector(".brand-wordmark[data-tab]");
 
 const globeContainer = document.getElementById("globeViz");
@@ -47,6 +47,14 @@ const quizCountryMenu = document.getElementById("quizCountryMenu");
 let world = null;
 let activeMarkerEl = null;
 let tooltipTimeout = null;
+
+function sincronizarAlturaHeader() {
+  if (!siteHeader) return;
+  const altura = Math.ceil(siteHeader.getBoundingClientRect().height);
+  if (altura > 0) {
+    document.documentElement.style.setProperty("--header-offset", `${altura + 28}px`);
+  }
+}
 
 const letrasOpcion = ["A", "B", "C", "D", "E"];
 let indicePreguntaActual = 0;
@@ -119,6 +127,40 @@ const enlacesConfig = {
   }
 };
 
+/* CONTROLADOR DE PORTADA Y GACETA */
+class GazetteHomeController {
+  constructor(rootSelector = "#inicio") {
+    this.root = document.querySelector(rootSelector);
+    this.triggers = this.root
+      ? Array.from(this.root.querySelectorAll("[data-go-tab]"))
+      : [];
+    this.onNavigate = null;
+  }
+
+  init(onNavigate) {
+    this.onNavigate = typeof onNavigate === "function" ? onNavigate : null;
+    if (!this.root || !this.onNavigate) return;
+
+    this.triggers.forEach((el) => {
+      el.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        const tabId = el.dataset.goTab;
+        if (tabId) this.onNavigate(tabId);
+      });
+
+      if (el.getAttribute("role") === "button") {
+        el.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            const tabId = el.dataset.goTab;
+            if (tabId) this.onNavigate(tabId);
+          }
+        });
+      }
+    });
+  }
+}
+
 /* NAVEGACIÓN Y REINICIO DE VISTAS */
 function mostrarPasoIdentidadQuiz() {
   if (quizIntroStep) {
@@ -178,6 +220,7 @@ function reiniciarEstadoVistas() {
 }
 
 function activarPestana(tabId) {
+  sincronizarAlturaHeader();
   reiniciarEstadoVistas();
 
   tabScreens.forEach((screen) => {
@@ -218,12 +261,6 @@ if (brandWordmark) {
     activarPestana(brandWordmark.dataset.tab);
   });
 }
-
-quickTabButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    activarPestana(btn.dataset.goTab);
-  });
-});
 
 /* MAPA MUNDI */
 function crearTexturaPergaminoYMar() {
@@ -398,6 +435,7 @@ if (closeBtn) {
 }
 
 window.addEventListener("resize", () => {
+  sincronizarAlturaHeader();
   if (world) {
     world.width(window.innerWidth);
     world.height(window.innerHeight);
@@ -1129,6 +1167,14 @@ if (quizNextBtn) {
 }
 
 /* INICIALIZACIÓN */
+sincronizarAlturaHeader();
+window.addEventListener("load", sincronizarAlturaHeader, { once: true });
+
+const gazetteHome = new GazetteHomeController("#inicio");
+gazetteHome.init((tabId) => {
+  activarPestana(tabId);
+});
+
 poblarSelectorPaises();
 prepararOrdenQuiz();
 detectarBanderaUsuario();
