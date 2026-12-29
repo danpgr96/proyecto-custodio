@@ -53,6 +53,10 @@ let indicePreguntaActual = 0;
 const respuestasUsuario = Array(preguntasQuiz.length).fill(null);
 let ordenOpcionesPorPregunta = [];
 
+function crearCorbataSvg() {
+  return '<svg class="nav-tie-icon" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" /></svg>';
+}
+
 function barajarIndices(longitud) {
   const indices = Array.from({ length: longitud }, (_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
@@ -372,7 +376,7 @@ function seleccionarAcademia(academia, markerEl) {
   );
 
   hudCoords.textContent = `LAT ${academia.lat.toFixed(2)}° | LNG ${academia.lng.toFixed(2)}°`;
-  badgeEl.textContent = `✦ ${academia.category}`;
+  badgeEl.innerHTML = `${crearCorbataSvg()}<span>${academia.category}</span>`;
   nameEl.textContent = academia.name;
   cityEl.textContent = academia.city;
   descEl.textContent = academia.description;
@@ -931,12 +935,13 @@ function mostrarResultadoQuiz() {
 
   const ciudadTxt = res.academia.city ? res.academia.city : "Enclave arcano";
   const origenTxt = res.pais ? ` · ${res.pais}` : "";
+  const tieSvg = crearCorbataSvg();
 
   resultadoEl.innerHTML = `
     ${bannerHtml}
     <div class="quiz-result-header">
-      <span class="arcane-tag">✦ VEREDICTO DE LA PRUEBA ✦</span>
-      <span class="quiz-result-order-badge">✦ Orden de ${res.orden}</span>
+      <span class="arcane-tag">${tieSvg}<span>VEREDICTO DE LA PRUEBA</span>${tieSvg}</span>
+      <span class="quiz-result-order-badge">${tieSvg}<span>Orden de ${res.orden}</span></span>
     </div>
     <h3 class="quiz-result-title">${res.nombre || "Iniciado"}</h3>
     <p class="quiz-result-subtitle">Primera Reverberación consumada${origenTxt}</p>
