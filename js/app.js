@@ -28,7 +28,7 @@ const quizIdentityError = document.getElementById("quizIdentityError");
 const quizStartBtn = document.getElementById("quizStartBtn");
 
 const quizPlayerNameEl = document.getElementById("quizPlayerName");
-const quizPlayerFlagImgEl = document.getElementById("quizPlayerFlagImg");
+const quizPlayerFlagImgEl = document.getElementById("quizPlayerFlagImgEl");
 const quizPlayerCountryEl = document.getElementById("quizPlayerCountry");
 
 const quizCounterEl = document.getElementById("quizCounter");
@@ -43,6 +43,8 @@ const quizCountryPicker = document.getElementById("quizCountryPicker");
 const quizCountryBtn = document.getElementById("quizCountryBtn");
 const quizCountryBtnText = document.getElementById("quizCountryBtnText");
 const quizCountryMenu = document.getElementById("quizCountryMenu");
+
+const VISTA_GLOBO_INICIAL = { lat: 28, lng: -12, altitude: 2.15 };
 
 let world = null;
 let activeMarkerEl = null;
@@ -63,6 +65,22 @@ let ordenOpcionesPorPregunta = [];
 
 function crearCorbataSvg() {
   return '<svg class="nav-tie-icon" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" /></svg>';
+}
+
+function hidratarCorbatasDecorativas() {
+  const corbata = crearCorbataSvg();
+
+  document.querySelectorAll(".archive-placeholder__seal").forEach((seal) => {
+    if (!seal.querySelector("svg")) {
+      seal.innerHTML = corbata;
+    }
+  });
+
+  document.querySelectorAll(".hero-pill__tie").forEach((tie) => {
+    if (!tie.querySelector("svg")) {
+      tie.innerHTML = corbata;
+    }
+  });
 }
 
 function barajarIndices(longitud) {
@@ -115,8 +133,8 @@ const CODIGOS_PAISES_ISO2 = [
   "ZA", "ZM", "ZW"
 ];
 
-let paisActualCodigo = "";
-let paisActualNombre = "";
+let paisActualCodigo = "ES";
+let paisActualNombre = "España";
 
 const enlacesConfig = {
   amazonLibro: {
@@ -193,6 +211,7 @@ function reiniciarEstadoVistas() {
 
   if (detailPanel) {
     detailPanel.classList.add("hidden");
+    detailPanel.style.display = "";
   }
   if (activeMarkerEl) {
     activeMarkerEl.classList.remove("is-active");
@@ -202,8 +221,10 @@ function reiniciarEstadoVistas() {
     hudCoords.textContent = "LAT 00.00° | LNG 00.00°";
   }
   if (world) {
-    world.controls().autoRotate = true;
-    world.pointOfView({ lat: 42, lng: 0, altitude: 2.0 });
+    try {
+      world.controls().autoRotate = true;
+      world.pointOfView(VISTA_GLOBO_INICIAL, 0);
+    } catch (_) {}
   }
 
   if (amazonBookLink) {
@@ -217,6 +238,18 @@ function reiniciarEstadoVistas() {
   tabScreens.forEach((screen) => {
     screen.scrollTop = 0;
   });
+
+  hidratarCorbatasDecorativas();
+}
+
+function ajustarTamanoGlobo() {
+  if (!world || !globeContainer) return;
+  const w = globeContainer.clientWidth || window.innerWidth;
+  const h = globeContainer.clientHeight || window.innerHeight;
+  if (w > 0 && h > 0) {
+    world.width(w);
+    world.height(h);
+  }
 }
 
 function activarPestana(tabId) {
@@ -234,17 +267,22 @@ function activarPestana(tabId) {
   if (tabId === "quiz") {
     prepararOrdenQuiz();
     renderizarPreguntaQuiz();
-    detectarBanderaUsuario();
+    sincronizarBanderaEstaticaQuiz();
+    detectarPaisQuiz();
   }
 
   if (tabId === "academias") {
-    if (!world) {
-      iniciarGloboArcano();
-    } else {
-      world.width(window.innerWidth);
-      world.height(window.innerHeight);
-    }
-    centrarGloboDesdeBandera();
+    requestAnimationFrame(() => {
+      if (!world) {
+        iniciarGloboArcano();
+      } else {
+        ajustarTamanoGlobo();
+        try {
+          world.controls().autoRotate = true;
+          world.pointOfView(VISTA_GLOBO_INICIAL, 0);
+        } catch (_) {}
+      }
+    });
   }
 }
 
@@ -261,6 +299,13 @@ if (brandWordmark) {
     activarPestana(brandWordmark.dataset.tab);
   });
 }
+
+document.querySelectorAll("#academyDetail [data-go-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetTab = btn.dataset.goTab;
+    if (targetTab) activarPestana(targetTab);
+  });
+});
 
 /* MAPA MUNDI */
 function crearTexturaPergaminoYMar() {
@@ -285,161 +330,205 @@ function crearTexturaPergaminoYMar() {
     loaded++;
     if (loaded < 2) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    try {
+      const w = canvas.width;
+      const h = canvas.height;
 
-    const waterCanvas = document.createElement("canvas");
-    waterCanvas.width = w;
-    waterCanvas.height = h;
-    const waterCtx = waterCanvas.getContext("2d");
-    waterCtx.drawImage(waterImg, 0, 0, w, h);
-    const waterData = waterCtx.getImageData(0, 0, w, h).data;
+      const waterCanvas = document.createElement("canvas");
+      waterCanvas.width = w;
+      waterCanvas.height = h;
+      const waterCtx = waterCanvas.getContext("2d");
+      waterCtx.drawImage(waterImg, 0, 0, w, h);
+      const waterData = waterCtx.getImageData(0, 0, w, h).data;
 
-    const topoCanvas = document.createElement("canvas");
-    topoCanvas.width = w;
-    topoCanvas.height = h;
-    const topoCtx = topoCanvas.getContext("2d");
-    topoCtx.drawImage(topoImg, 0, 0, w, h);
-    const topoData = topoCtx.getImageData(0, 0, w, h).data;
+      const topoCanvas = document.createElement("canvas");
+      topoCanvas.width = w;
+      topoCanvas.height = h;
+      const topoCtx = topoCanvas.getContext("2d");
+      topoCtx.drawImage(topoImg, 0, 0, w, h);
+      const topoData = topoCtx.getImageData(0, 0, w, h).data;
 
-    const finalImg = ctx.createImageData(w, h);
-    const out = finalImg.data;
+      const finalImg = ctx.createImageData(w, h);
+      const out = finalImg.data;
 
-    const tierraBase = { r: 168, g: 138, b: 96 };
-    const marBase = { r: 27, g: 53, b: 75 };
+      const tierraBase = { r: 168, g: 138, b: 96 };
+      const marBase = { r: 27, g: 53, b: 75 };
 
-    for (let i = 0; i < waterData.length; i += 4) {
-      const esTierra = waterData[i] < 128;
-      const relieve = topoData[i] / 255;
-      const grano = (Math.random() - 0.5) * 14;
+      for (let i = 0; i < waterData.length; i += 4) {
+        const esTierra = waterData[i] < 128;
+        const relieve = topoData[i] / 255;
+        const grano = (Math.random() - 0.5) * 14;
 
-      if (esTierra) {
-        const sombraRelieve = 1 - relieve * 0.28;
-        out[i] = Math.min(255, Math.max(0, tierraBase.r * sombraRelieve + grano));
-        out[i + 1] = Math.min(255, Math.max(0, tierraBase.g * sombraRelieve + grano));
-        out[i + 2] = Math.min(255, Math.max(0, tierraBase.b * sombraRelieve + grano));
-        out[i + 3] = 255;
-      } else {
-        const profundidad = 0.9 + relieve * 0.15;
-        out[i] = Math.min(255, Math.max(0, marBase.r * profundidad + grano * 0.5));
-        out[i + 1] = Math.min(255, Math.max(0, marBase.g * profundidad + grano * 0.5));
-        out[i + 2] = Math.min(255, Math.max(0, marBase.b * profundidad + grano * 0.5));
-        out[i + 3] = 255;
+        if (esTierra) {
+          const sombraRelieve = 1 - relieve * 0.28;
+          out[i] = Math.min(255, Math.max(0, tierraBase.r * sombraRelieve + grano));
+          out[i + 1] = Math.min(255, Math.max(0, tierraBase.g * sombraRelieve + grano));
+          out[i + 2] = Math.min(255, Math.max(0, tierraBase.b * sombraRelieve + grano));
+          out[i + 3] = 255;
+        } else {
+          const profundidad = 0.9 + relieve * 0.15;
+          out[i] = Math.min(255, Math.max(0, marBase.r * profundidad + grano * 0.5));
+          out[i + 1] = Math.min(255, Math.max(0, marBase.g * profundidad + grano * 0.5));
+          out[i + 2] = Math.min(255, Math.max(0, marBase.b * profundidad + grano * 0.5));
+          out[i + 3] = 255;
+        }
       }
-    }
 
-    ctx.putImageData(finalImg, 0, 0);
-    if (world) {
-      world.globeImageUrl(canvas.toDataURL());
+      ctx.putImageData(finalImg, 0, 0);
+      if (world) {
+        world.globeImageUrl(canvas.toDataURL());
+      }
+    } catch (_) {
+      if (world) {
+        world.globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg");
+      }
     }
   }
 
   waterImg.onload = onAssetLoad;
   topoImg.onload = onAssetLoad;
+  waterImg.onerror = () => {
+    if (world) world.globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg");
+  };
 
   return canvas.toDataURL();
 }
 
 function iniciarGloboArcano() {
-  world = Globe()(globeContainer)
-    .width(window.innerWidth)
-    .height(window.innerHeight)
-    .backgroundColor("rgba(0, 0, 0, 0)")
-    .globeImageUrl(crearTexturaPergaminoYMar())
-    .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
-    .showGraticules(true)
-    .showAtmosphere(true)
-    .atmosphereColor("#d4af5f")
-    .atmosphereAltitude(0.15)
-    .ringsData(academias)
-    .ringColor(() => (t) => `rgba(212, 175, 95, ${1 - t})`)
-    .ringMaxRadius(4)
-    .ringPropagationSpeed(1.3)
-    .ringRepeatPeriod(1700)
-    .htmlElementsData(academias)
-    .htmlElement((academia) => {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "academy-marker";
+  if (!globeContainer || typeof Globe !== "function") return;
 
-      const tie = document.createElement("span");
-      tie.className = "academy-marker__tie";
-      tie.setAttribute("aria-hidden", "true");
-      tie.innerHTML = `
-        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-          <path d="M25 7h14l-3 10h-8L25 7zm3 13h8l7 32-11 6-11-6 7-32z" />
-        </svg>
-      `;
+  try {
+    const w = globeContainer.clientWidth || window.innerWidth;
+    const h = globeContainer.clientHeight || window.innerHeight;
+    const marcadoresValidos = (Array.isArray(academias) ? academias : []).filter(
+      (a) => Number.isFinite(Number(a.lat)) && Number.isFinite(Number(a.lng))
+    );
 
-      const label = document.createElement("span");
-      label.textContent = academia.name;
+    world = Globe()(globeContainer)
+      .width(w)
+      .height(h)
+      .backgroundColor("rgba(0, 0, 0, 0)")
+      .globeImageUrl(crearTexturaPergaminoYMar())
+      .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
+      .showGraticules(true)
+      .showAtmosphere(true)
+      .atmosphereColor("#d4af5f")
+      .atmosphereAltitude(0.15)
+      .ringsData(marcadoresValidos)
+      .ringColor(() => (t) => `rgba(212, 175, 95, ${1 - t})`)
+      .ringMaxRadius(4)
+      .ringPropagationSpeed(1.3)
+      .ringRepeatPeriod(1700)
+      .htmlElementsData(marcadoresValidos)
+      .htmlElement((academia) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "academy-marker";
 
-      el.appendChild(tie);
-      el.appendChild(label);
+        const tie = document.createElement("span");
+        tie.className = "academy-marker__tie";
+        tie.setAttribute("aria-hidden", "true");
+        tie.innerHTML = crearCorbataSvg();
 
-      el.addEventListener("click", (event) => {
-        event.stopPropagation();
-        seleccionarAcademia(academia, el);
+        const label = document.createElement("span");
+        label.textContent = academia.name;
+
+        el.appendChild(tie);
+        el.appendChild(label);
+
+        el.addEventListener("pointerdown", (event) => {
+          event.stopPropagation();
+        });
+
+        el.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          seleccionarAcademia(academia, el);
+        });
+
+        return el;
       });
 
-      return el;
-    });
+    const globeMaterial = world.globeMaterial();
+    if (globeMaterial) {
+      globeMaterial.bumpScale = 4;
+      globeMaterial.color.set("#ffffff");
+      globeMaterial.emissive.set("#1c150c");
+      globeMaterial.emissiveIntensity = 0.25;
+      globeMaterial.shininess = 12;
+    }
 
-  const globeMaterial = world.globeMaterial();
-  globeMaterial.bumpScale = 4;
-  globeMaterial.color.set("#ffffff");
-  globeMaterial.emissive.set("#1c150c");
-  globeMaterial.emissiveIntensity = 0.25;
-  globeMaterial.shininess = 12;
-
-  world.controls().autoRotate = true;
-  world.controls().autoRotateSpeed = 0.45;
-  world.pointOfView({ lat: 42, lng: 0, altitude: 2.0 });
+    world.controls().autoRotate = true;
+    world.controls().autoRotateSpeed = 0.45;
+    world.pointOfView(VISTA_GLOBO_INICIAL, 0);
+  } catch (err) {
+    console.error("Error al iniciar el globo:", err);
+  }
 }
 
 function seleccionarAcademia(academia, markerEl) {
+  if (!academia) return;
+
   if (activeMarkerEl) {
     activeMarkerEl.classList.remove("is-active");
   }
-  activeMarkerEl = markerEl;
+  activeMarkerEl = markerEl || null;
   if (activeMarkerEl) {
     activeMarkerEl.classList.add("is-active");
   }
 
-  world.controls().autoRotate = false;
-  world.pointOfView(
-    { lat: academia.lat, lng: academia.lng, altitude: 1.3 },
-    850
-  );
+  const latNum = Number(academia.lat);
+  const lngNum = Number(academia.lng);
 
-  hudCoords.textContent = `LAT ${academia.lat.toFixed(2)}° | LNG ${academia.lng.toFixed(2)}°`;
-  badgeEl.innerHTML = `${crearCorbataSvg()}<span>${academia.category}</span>`;
-  nameEl.textContent = academia.name;
-  cityEl.textContent = academia.city;
-  descEl.textContent = academia.description;
+  if (hudCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)) {
+    hudCoords.textContent = `LAT ${latNum.toFixed(2)}° | LNG ${lngNum.toFixed(2)}°`;
+  }
+  if (badgeEl) {
+    badgeEl.innerHTML = `${crearCorbataSvg()}<span>${academia.category || "Orden"}</span>`;
+  }
+  if (nameEl) nameEl.textContent = academia.name || "Academia";
+  if (cityEl) cityEl.textContent = academia.city || "";
+  if (descEl) descEl.textContent = academia.description || "";
 
-  detailPanel.classList.remove("hidden");
+  if (detailPanel) {
+    detailPanel.classList.remove("hidden");
+    detailPanel.style.display = "block";
+    detailPanel.style.zIndex = "45";
+  }
+
+  if (world && Number.isFinite(latNum) && Number.isFinite(lngNum)) {
+    try {
+      world.controls().autoRotate = false;
+      world.pointOfView(
+        { lat: latNum, lng: lngNum, altitude: 1.3 },
+        850
+      );
+    } catch (_) {}
+  }
 }
 
 if (closeBtn) {
-  closeBtn.addEventListener("click", () => {
-    detailPanel.classList.add("hidden");
+  closeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (detailPanel) {
+      detailPanel.classList.add("hidden");
+      detailPanel.style.display = "";
+    }
     if (activeMarkerEl) {
       activeMarkerEl.classList.remove("is-active");
       activeMarkerEl = null;
     }
     if (world) {
-      world.controls().autoRotate = true;
+      try {
+        world.controls().autoRotate = true;
+      } catch (_) {}
     }
   });
 }
 
 window.addEventListener("resize", () => {
   sincronizarAlturaHeader();
-  if (world) {
-    world.width(window.innerWidth);
-    world.height(window.innerHeight);
-  }
+  ajustarTamanoGlobo();
 });
 
 /* --- ENLACES Y TOOLTIP --- */
@@ -482,7 +571,7 @@ if (discordInviteLink) {
   });
 }
 
-/* BANDERA, SELECTOR DE PAÍSES Y GEOLOCALIZACIÓN */
+/* BANDERA ESTÁTICA, DETECCIÓN DE PAÍS Y SELECTOR DEL QUIZ */
 function obtenerNombrePaisEs(codigoIso2) {
   const upper = codigoIso2.toUpperCase();
   try {
@@ -629,6 +718,66 @@ function actualizarCabeceraJugadorQuiz() {
   }
 }
 
+function sincronizarBanderaEstaticaQuiz() {
+  if (flagWrapper) {
+    flagWrapper.classList.remove("hidden");
+  }
+  if (flagImg && !flagImg.getAttribute("src")) {
+    flagImg.src = "https://flagcdn.com/w40/es.png";
+    flagImg.alt = "ES";
+  }
+}
+
+function obtenerPaisNavegador() {
+  const locale = navigator.languages?.[0] || navigator.language || "";
+  try {
+    const region = new Intl.Locale(locale).region;
+    if (region && /^[A-Z]{2}$/.test(region)) {
+      return region;
+    }
+  } catch (_) {
+    const partes = locale.split("-");
+    if (partes[1] && /^[A-Za-z]{2}$/.test(partes[1])) {
+      return partes[1].toUpperCase();
+    }
+  }
+  return null;
+}
+
+function aplicarPaisDetectadoQuiz(codigoPais) {
+  if (!codigoPais) return;
+  const upper = codigoPais.toUpperCase();
+  paisActualCodigo = upper;
+  paisActualNombre = obtenerNombrePaisEs(upper);
+
+  seleccionarPaisEnSelector(upper);
+  actualizarCabeceraJugadorQuiz();
+}
+
+async function detectarPaisQuiz() {
+  const paisLocal = obtenerPaisNavegador();
+  if (paisLocal) {
+    aplicarPaisDetectadoQuiz(paisLocal);
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2500);
+
+    const res = await fetch("https://ipwho.is/?fields=success,country_code", {
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.country_code) {
+        aplicarPaisDetectadoQuiz(data.country_code);
+      }
+    }
+  } catch (_) {}
+}
+
 function iniciarCuestionarioTrasIdentidad() {
   const nombreIntroducido = quizNameInput ? quizNameInput.value.trim() : "";
   const codigoPais = quizCountrySelect ? quizCountrySelect.value : "";
@@ -681,91 +830,6 @@ function iniciarCuestionarioTrasIdentidad() {
   if (quizQuestionsStep) {
     quizQuestionsStep.classList.remove("hidden");
   }
-}
-
-function obtenerPaisNavegador() {
-  const locale = navigator.languages?.[0] || navigator.language || "";
-  try {
-    const region = new Intl.Locale(locale).region;
-    if (region && /^[A-Z]{2}$/.test(region)) {
-      return region;
-    }
-  } catch (_) {
-    const partes = locale.split("-");
-    if (partes[1] && /^[A-Za-z]{2}$/.test(partes[1])) {
-      return partes[1].toUpperCase();
-    }
-  }
-  return null;
-}
-
-async function centrarGloboDesdeBandera() {
-  if (!world || activeMarkerEl || !flagWrapper) return;
-
-  const nombrePais = flagWrapper.title?.trim();
-  if (!nombrePais) return;
-
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?country=${encodeURIComponent(nombrePais)}&format=json&limit=1`
-    );
-    if (!res.ok) return;
-
-    const resultados = await res.json();
-    if (resultados?.[0]?.lat && resultados?.[0]?.lon && !activeMarkerEl) {
-      world.pointOfView(
-        {
-          lat: Number(resultados[0].lat),
-          lng: Number(resultados[0].lon),
-          altitude: 1.75
-        },
-        850
-      );
-    }
-  } catch (_) {}
-}
-
-function pintarBandera(codigoPais) {
-  if (!codigoPais) return;
-  const upper = codigoPais.toUpperCase();
-  const iso = upper.toLowerCase();
-  const nombrePais = obtenerNombrePaisEs(upper);
-
-  if (flagWrapper && flagImg) {
-    flagImg.src = `https://flagcdn.com/w40/${iso}.png`;
-    flagImg.alt = `Bandera de ${nombrePais}`;
-    flagWrapper.title = nombrePais;
-    flagWrapper.setAttribute("aria-label", `Visitante desde ${nombrePais}`);
-    flagWrapper.classList.remove("hidden");
-  }
-
-  seleccionarPaisEnSelector(upper);
-  actualizarCabeceraJugadorQuiz();
-  centrarGloboDesdeBandera();
-}
-
-async function detectarBanderaUsuario() {
-  const paisLocal = obtenerPaisNavegador();
-  if (paisLocal) {
-    pintarBandera(paisLocal);
-  }
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
-
-    const res = await fetch("https://ipwho.is/?fields=success,country_code", {
-      signal: controller.signal
-    });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success && data.country_code) {
-        pintarBandera(data.country_code);
-      }
-    }
-  } catch (_) {}
 }
 
 if (quizIdentityForm) {
@@ -1167,8 +1231,12 @@ if (quizNextBtn) {
 }
 
 /* INICIALIZACIÓN */
+hidratarCorbatasDecorativas();
 sincronizarAlturaHeader();
-window.addEventListener("load", sincronizarAlturaHeader, { once: true });
+window.addEventListener("load", () => {
+  hidratarCorbatasDecorativas();
+  sincronizarAlturaHeader();
+}, { once: true });
 
 const gazetteHome = new GazetteHomeController("#inicio");
 gazetteHome.init((tabId) => {
@@ -1177,5 +1245,6 @@ gazetteHome.init((tabId) => {
 
 poblarSelectorPaises();
 prepararOrdenQuiz();
-detectarBanderaUsuario();
+sincronizarBanderaEstaticaQuiz();
+detectarPaisQuiz();
 renderizarPreguntaQuiz();
