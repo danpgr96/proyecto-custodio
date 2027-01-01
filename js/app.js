@@ -184,11 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("copyrightYear");
   if (!yearEl) return;
 
-  const startYear = 2026;
-  const currentYear = new Date().getFullYear();
-
-  yearEl.textContent =
-    currentYear > startYear ? `${startYear}–${currentYear}` : String(startYear);
+  yearEl.textContent = String(new Date().getFullYear());
 });
 
 /* NAVEGACIÓN Y REINICIO DE VISTAS */
